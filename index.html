@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Heroes | أبطال المعرفة</title>
+<style>
+* { box-sizing: border-box; }
+body {
+ font-family: Arial, sans-serif;
+ background: linear-gradient(135deg,#6c63ff,#00c9a7);
+ min-height:100vh;
+ margin:0;
+ padding:20px;
+ text-align:center;
+ color:#243052;
+}
+.game {
+ background:#fff;
+ max-width:650px;
+ margin:auto;
+ padding:24px;
+ border-radius:30px;
+ box-shadow:0 12px 35px #0003;
+}
+h1 {color:#6558e8;}
+button {
+ border:0;
+ padding:16px;
+ margin:6px;
+ border-radius:16px;
+ background:#6558e8;
+ color:white;
+ font-size:19px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover {opacity:.85;}
+.grid {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.grid button {min-height:75px;}
+.emoji {font-size:75px;margin:20px;}
+.score {color:#ad7200;font-size:23px;}
+#feedback {font-size:22px;min-height:30px;}
+#next {background:#16a34a;}
+</style>
+</head>
+<body>
+<div class="game">
+<button onclick="changeLanguage()">🌐 العربية / English</button>
+<h1 id="title">🚀 أبطال المعرفة</h1>
+<div class="score" id="score">⭐ 0</div>
+<div id="screen"></div>
+</div>
+
+<script>
+let lang=0, score=0, index=0;
+let category="", answered=false;
+const t=(ar,en)=>lang===0?ar:en;
+const data={
+letters:[
+["🍎","ما أول حرف من كلمة تفاحة؟","First letter of Apple?",["ت","ب","ج","م"],["A","B","C","D"],0],
+["🐘","ما أول حرف من كلمة فيل؟","First letter of Elephant?",["ب","ف","س","ر"],["A","E","G","H"],1],
+["🦁","ما أول حرف من كلمة أسد؟","First letter of Lion?",["أ","ب","ت","د"],["L","B","T","D"],0],
+["🐱","ما أول حرف من كلمة قطة؟","First letter of Cat?",["م","س","ق","ن"],["M","S","C","N"],2]
+],
+math:[
+["🍎🍎 + 🍎","كم عدد التفاحات؟","How many apples?",["2","3","4","5"],["2","3","4","5"],1],
+["5 + 3","ما الناتج؟","What is the answer?",["6","7","8","9"],["6","7","8","9"],2],
+["10 - 4","ما الناتج؟","What is the answer?",["6","5","7","4"],["6","5","7","4"],0],
+["4 × 2","ما الناتج؟","What is the answer?",["4","6","8","10"],["4","6","8","10"],2]
+],
+animals:[
+["🐘","ما اسم الحيوان؟","What animal is this?",["أسد","فيل","قطة","حصان"],["Lion","Elephant","Cat","Horse"],1],
+["🦁","ما اسم الحيوان؟","What animal is this?",["أسد","نمر","فيل","كلب"],["Lion","Tiger","Elephant","Dog"],0],
+["🐰","ما اسم الحيوان؟","What animal is this?",["قطة","حصان","أرنب","كلب"],["Cat","Horse","Rabbit","Dog"],2],
+["🐢","ما اسم الحيوان؟","What animal is this?",["سلحفاة","أسد","فيل","أرنب"],["Turtle","Lion","Elephant","Rabbit"],0]
+],
+colors:[
+["🔴","ما هذا اللون؟","What color is this?",["أحمر","أزرق","أخضر","أصفر"],["Red","Blue","Green","Yellow"],0],
+["🟢","ما هذا اللون؟","What color is this?",["أحمر","أخضر","أزرق","أصفر"],["Red","Green","Blue","Yellow"],1],
+["🔵","ما هذا اللون؟","What color is this?",["أصفر","أحمر","أزرق","أخضر"],["Yellow","Red","Blue","Green"],2],
+["🟡","ما هذا اللون؟","What color is this?",["أخضر","أحمر","أزرق","أصفر"],["Green","Red","Blue","Yellow"],3]
+]
+};
+
+function speak(text){
+ if("speechSynthesis" in window){
+ speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang=lang===0?"ar-SA":"en-US";
+ voice.rate=0.85;
+ speechSynthesis.speak(voice);
+ }
+}
+
+function changeLanguage(){
+ lang=1-lang;
+ render();
+}
+
+function start(c){
+ category=c;
+ index=0;
+ score=0;
+ answered=false;
+ render();
+}
+
+function home(){
+ category="";
+ answered=false;
+ render();
+}
+
+function answer(n){
+ if(answered)return;
+ const q=data[category][index];
+ const f=document.getElementById("feedback");
+ if(n===q[5]){
+ answered=true;
+ score+=10;
+ document.getElementById("score").textContent="⭐ "+score;
+ f.textContent=t("🎉 أحسنت! إجابة صحيحة","🎉 Great job! Correct!");
+ f.style.color="green";
+ speak(t("أحسنت","Great job"));
+ document.getElementById("next").hidden=false;
+ }else{
+ f.textContent=t("💪 حاول مرة أخرى","💪 Try again");
+ f.style.color="#dc2626";
+ speak(t("حاول مرة أخرى","Try again"));
+ }
+}
+
+function next(){
+ index++;
+ answered=false;
+ render();
+}
+
+function readQuestion(){
+ const q=data[category][index];
+ speak(q[lang+1]);
+}
+
+function render(){
+ document.documentElement.lang=t("ar","en");
+ document.documentElement.dir=t("rtl","ltr");
+ document.getElementById("title").textContent=
+ t("🚀 أبطال المعرفة","🚀 Knowledge Heroes");
+ document.getElementById("score").textContent="⭐ "+score;
+ const s=document.getElementById("screen");
+
+ if(!category){
+ s.innerHTML=`
+ <div class="emoji">🦉</div>
+ <h2>${t("هيا نتعلم ونلعب!","Let's learn and play!")}</h2>
+ <div class="grid">
+ <button onclick="start('letters')">🔤 ${t("الحروف","Letters")}</button>
+ <button onclick="start('math')">🔢 ${t("الحساب","Math")}</button>
+ <button onclick="start('animals')">🐾 ${t("الحيوانات","Animals")}</button>
+ <button onclick="start('colors')">🎨 ${t("الألوان","Colors")}</button>
+ </div>`;
+ return;
+ }
+
+ if(index>=data[category].length){
+ s.innerHTML=`
+ <div class="emoji">🏆</div>
+ <h2>${t("أنت بطل المعرفة!","You are a Knowledge Hero!")}</h2>
+ <h2>⭐ ${score} / ${data[category].length*10}</h2>
+ <button onclick="home()">${t("العب مرة أخرى","Play again")}</button>`;
+ return;
+ }
+
+ const q=data[category][index];
+ s.innerHTML=`
+ <p>${index+1} / ${data[category].length}</p>
+ <div class="emoji">${q[0]}</div>
+ <h2>${q[lang+1]}</h2>
+ <button onclick="readQuestion()">🔊</button>
+ <div class="grid">
+ ${q[lang+3].map((a,n)=>
+ `<button onclick="answer(${n})">${a}</button>`).join("")}
+ </div>
+ <p id="feedback" aria-live="polite">${answered?t("🎉 إجابة صحيحة","🎉 Correct!"):""}</p>
+ <button id="next" onclick="next()" ${answered?"":"hidden"}>
+ ${t("السؤال التالي","Next question")}
+ </button>
+ <button onclick="home()">🏠 ${t("الرئيسية","Home")}</button>`;
+}
+render();
+</script>
+</body>
+</html>
